@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TalentOrbit AI — Project Index &amp; Launcher</title>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        background: #050816;
+        color: #f8fafc;
+        line-height: 1.5;
+      }
+      .wrap { max-width: 960px; margin: 0 auto; padding: 40px 20px; }
+      .card {
+        background: #0a0f24;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 20px;
+      }
+      h1 { margin: 0 0 8px; font-size: 28px; }
+      .tag { color: #a78bfa; font-size: 13px; font-weight: 600; }
+      .btn {
+        display: inline-block;
+        padding: 12px 20px;
+        border-radius: 12px;
+        background: linear-gradient(90deg, #7c3aed, #3b82f6);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        margin-right: 10px;
+        margin-top: 10px;
+      }
+      .btn-sec {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+      }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+      .item {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 14px;
+      }
+      a { color: #67e8f9; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      code {
+        background: rgba(255, 255, 255, 0.08);
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 12px;
+      }
+      ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: #cbd5e1; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <div class="tag">TALENTORBIT AI · WHERE TALENT MEETS OPPORTUNITY</div>
+        <h1>TalentOrbit AI — Folder Index &amp; App Launcher</h1>
+        <p style="color:#94a3b8;font-size:14px;">
+          Because TalentOrbit AI is a full-stack React + FastAPI application, open the live Vite app URL below (or run the dev servers if stopped).
+        </p>
+        <a class="btn" href="http://localhost:5173/">Open Live App (localhost:5173)</a>
+        <a class="btn btn-sec" href="http://127.0.0.1:8000/docs">FastAPI Swagger Docs (127.0.0.1:8000/docs)</a>
+        <a class="btn btn-sec" href="./frontend/index.html">View frontend/index.html</a>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;font-size:18px;">Project Folder Index</h2>
+        <div class="grid">
+          <div class="item">
+            <strong>Frontend (<code>./frontend/</code>)</strong>
+            <ul>
+              <li><a href="./frontend/index.html">frontend/index.html</a> (App HTML entry)</li>
+              <li><a href="./frontend/src/App.tsx">frontend/src/App.tsx</a> (Routes)</li>
+              <li><a href="./frontend/src/pages/LandingPage.tsx">LandingPage.tsx</a></li>
+              <li><a href="./frontend/src/pages/AuthPage.tsx">AuthPage.tsx</a></li>
+              <li><a href="./frontend/src/pages/OverviewPage.tsx">OverviewPage.tsx</a></li>
+              <li><a href="./frontend/src/pages/ResumeBuilderPage.tsx">ResumeBuilderPage.tsx</a></li>
+              <li><a href="./frontend/src/pages/JobFinderPage.tsx">JobFinderPage.tsx</a></li>
+              <li><a href="./frontend/src/pages/FreelanceMarketplacePage.tsx">FreelanceMarketplacePage.tsx</a></li>
+              <li><a href="./frontend/src/pages/TalentFinderPage.tsx">TalentFinderPage.tsx</a></li>
+              <li><a href="./frontend/src/pages/SkillGapPage.tsx">SkillGapPage.tsx</a></li>
+              <li><a href="./frontend/src/pages/GeniffyMemoryPage.tsx">GeniffyMemoryPage.tsx</a></li>
+            </ul>
+          </div>
+          <div class="item">
+            <strong>Backend (<code>./backend/</code>)</strong>
+            <ul>
+              <li><a href="./backend/app/main.py">backend/app/main.py</a> (FastAPI app)</li>
+              <li><a href="./backend/app/memory.py">backend/app/memory.py</a> (Geniffy SDK)</li>
+              <li><a href="./backend/app/matching/engine.py">backend/app/matching/engine.py</a></li>
+              <li><a href="./backend/app/ai/llm_service.py">backend/app/ai/llm_service.py</a></li>
+              <li><a href="./backend/app/models/models.py">backend/app/models/models.py</a></li>
+              <li><a href="./backend/app/services/pdf_service.py">backend/app/services/pdf_service.py</a></li>
+              <li><a href="./backend/app/services/job_discovery.py">backend/app/services/job_discovery.py</a></li>
+              <li><a href="./backend/tests/test_api.py">backend/tests/test_api.py</a></li>
+            </ul>
+          </div>
+          <div class="item">
+            <strong>Config &amp; Deployment</strong>
+            <ul>
+              <li><a href="./README.md">README.md</a></li>
+              <li><a href="./.env.example">.env.example</a></li>
+              <li><a href="./docker-compose.yml">docker-compose.yml</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
