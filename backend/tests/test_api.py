@@ -181,3 +181,76 @@ def test_freelancer_client_matching():
         {"title": "Backend Eng", "description": "Python FastAPI", "required_skills": ["Python", "FastAPI"], "min_experience_years": 1.0},
     )
     assert emp_match["match_score"] >= 65.0
+
+
+def test_geniffy_roundtrip_wait_briefing_forget_and_request_id_logging(monkeypatch):
+    from types import SimpleNamespace
+    from geniffy import GeniffyError
+    from app import memory as mem_mod
+    from app.database import SessionLocal
+
+    # 1. Verify X-Request-ID error handling & honest failure logging
+    class FailingMemories:
+        def add(self, *args, **kwargs):
+            raise GeniffyError("Unauthorized key", status=401, code="unauthorized", request_id="req_test_999")
+
+    class FakeClient:
+        def __init__(self):
+            self.erased = []
+
+        def space(self, space_id):
+            return SimpleNamespace(memories=FailingMemories(), space_id=space_id)
+
+        def forget_space(self, space_id):
+            self.erased.append(space_id)
+            return {"deleted": True}
+
+    db = SessionLocal()
+    try:
+        monkeypatch.setattr(mem_mod, "is_geniffy_configured", lambda: True)
+        monkeypatch.setattr(mem_mod, "_get_client", lambda: FakeClient())
+        fail_res = mem_mod.remember(db, 999, "Prefers Python internships", topic="test_err")
+        assert fail_res["saved"] is False
+        assert fail_res["status"] == "failed"
+        assert fail_res["request_id"] == "req_test_999"
+        assert "X-Request-ID=req_test_999" in fail_res["error"]
+
+        # 2. Verify full save -> sources.wait -> briefing -> forget_space round trip
+        stored = []
+        waited = []
+
+        class WorkingMemories:
+            def add(self, *args, **kwargs):
+                stored.append((args, kwargs))
+                return SimpleNamespace(id="src_123", status="reading")
+
+        class WorkingSources:
+            def wait(self, sid, timeout=12.0):
+                waited.append(sid)
+                return SimpleNamespace(id=sid, status="learned")
+
+        class WorkingSpace:
+            memories = WorkingMemories()
+            sources = WorkingSources()
+
+            def briefing_full(self, cue="", budget_chars=3000):
+                return {"briefing": f"User prefers Python internships (cue={cue})", "memories": []}
+
+        fake_client = FakeClient()
+        fake_client.space = lambda sid: WorkingSpace()
+        monkeypatch.setattr(mem_mod, "_get_client", lambda: fake_client)
+
+        saved = mem_mod.remember(db, 999, "Prefers Python internships", topic="roundtrip", wait_for_learn=True, as_user_message=True)
+        assert saved["saved"] is True
+        assert saved["source_status"] == "learned"
+        assert "src_123" in waited
+
+        recalled = mem_mod.recall(db, 999, topic="internships", mode="briefing")
+        assert recalled["retrieved"] is True
+        assert "Python internships" in recalled["content"]
+
+        forgotten = mem_mod.forget(db, 999, erase_all=True)
+        assert forgotten["forgotten"] is True
+        assert "talentorbit_user_999" in fake_client.erased
+    finally:
+        db.close()

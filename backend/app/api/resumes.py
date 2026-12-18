@@ -131,8 +131,14 @@ async def ai_enhance_resume(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    recalled = recall(db, current_user.id, topic="career goals skills target role resume", mode="context", log_call=True)
-    mem_ctx = recalled.get("content", "") if recalled.get("status") == "synced" else ""
+    recalled = recall(
+        db,
+        current_user.id,
+        topic=payload.target_role or "career goals skills target role resume",
+        mode="briefing",
+        log_call=True,
+    )
+    mem_ctx = recalled.get("content", "") if recalled.get("status") == "synced" else "Nothing is known about this user yet."
     enhanced = await enhance_resume_content(payload.model_dump(), memory_context=mem_ctx)
     return {"enhanced": enhanced, "memory_context_used": mem_ctx}
 

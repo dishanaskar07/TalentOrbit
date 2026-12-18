@@ -51,8 +51,14 @@ async def analyze_skill_gap(
     profile = db.query(UserProfile).filter(UserProfile.user_id == current_user.id).first()
     current_skills = payload.current_skills if payload.current_skills is not None else ((profile.technical_skills if profile else []) or [])
 
-    recalled = recall(db, current_user.id, topic="skill gaps completed skills learning progress", mode="context", log_call=True)
-    mem_ctx = recalled.get("content", "") if recalled.get("status") == "synced" else ""
+    recalled = recall(
+        db,
+        current_user.id,
+        topic=f"{payload.target_role} skill gaps completed skills learning progress",
+        mode="briefing",
+        log_call=True,
+    )
+    mem_ctx = recalled.get("content", "") if recalled.get("status") == "synced" else "Nothing is known about this user yet."
 
     prev = (
         db.query(SkillGapAnalysis)

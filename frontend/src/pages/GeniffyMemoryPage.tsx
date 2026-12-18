@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Database,
   Loader2,
+  Pencil,
   RefreshCw,
   Search,
   Send,
@@ -22,6 +23,8 @@ export const GeniffyMemoryPage: React.FC = () => {
   const [recallMode, setRecallMode] = useState<'context' | 'briefing' | 'ask' | 'search'>('context');
   const [recallOutput, setRecallOutput] = useState<any>(null);
   const [busy, setBusy] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editText, setEditText] = useState('');
   const [statusBanner, setStatusBanner] = useState<{ ok: boolean; text: string } | null>(null);
 
   const loadOverview = async () => {
@@ -79,6 +82,26 @@ export const GeniffyMemoryPage: React.FC = () => {
     }
   };
 
+  const handleWhatDoYouRemember = async () => {
+    setBusy(true);
+    setStatusBanner(null);
+    setRecallMode('context');
+    setRecallTopic('What do you remember about me, my skills, goals, and preferences?');
+    try {
+      const res = await api.post('/api/memory/recall', {
+        topic: 'What do you remember about me, my skills, goals, and preferences?',
+        mode: 'context',
+      });
+      setRecallOutput(res.data);
+      if (!res.data.retrieved) {
+        setStatusBanner({ ok: false, text: res.data.error || 'Recall failed.' });
+      }
+      await loadOverview();
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleForgetAll = async () => {
     if (!window.confirm('Erase your entire Geniffy memory space? This permanently deletes your stored Geniffy memories.')) {
       return;
@@ -108,6 +131,28 @@ export const GeniffyMemoryPage: React.FC = () => {
     }
   };
 
+  const handleCorrectMemory = async (memoryId: number) => {
+    if (!editText.trim()) return;
+    setBusy(true);
+    setStatusBanner(null);
+    try {
+      const res = await api.post('/api/memory/correct', {
+        memory_id: String(memoryId),
+        new_information: editText.trim(),
+      });
+      if (res.data.corrected) {
+        setStatusBanner({ ok: true, text: `Corrected memory #${memoryId} in Geniffy.` });
+        setEditingId(null);
+        setEditText('');
+      } else {
+        setStatusBanner({ ok: false, text: res.data.error || 'Correction failed.' });
+      }
+      await loadOverview();
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (loading && !overview) {
     return (
       <div className="flex justify-center py-20">
@@ -129,7 +174,15 @@ export const GeniffyMemoryPage: React.FC = () => {
             Isolated per-user Geniffy SDK space (<code className="font-mono text-pine-700 font-semibold">{overview?.geniffy_space}</code>) with live recall and privacy erasure.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleWhatDoYouRemember}
+            disabled={busy}
+            className="inline-flex items-center gap-1.5 rounded-md bg-pine-700 px-3.5 py-2 text-xs font-medium text-linen-50 hover:bg-pine-600"
+          >
+            <Search className="h-3.5 w-3.5" /> What do you remember about me?
+          </button>
           <button
             type="button"
             onClick={loadOverview}
@@ -143,7 +196,7 @@ export const GeniffyMemoryPage: React.FC = () => {
             disabled={busy}
             className="inline-flex items-center gap-1.5 rounded-md border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100"
           >
-            <Trash2 className="h-3.5 w-3.5" /> Forget My Information
+            <Trash2 className="h-3.5 w-3.5" /> Forget me
           </button>
         </div>
       </div>
@@ -219,21 +272,54 @@ export const GeniffyMemoryPage: React.FC = () => {
           {overview?.live_memories?.length > 0 ? (
             <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
               {overview.live_memories.map((m: any) => (
-                <div key={m.id} className="flex items-start justify-between gap-3 rounded-md border border-linen-300 bg-white p-3 text-xs">
-                  <div>
-                    <div className="font-medium text-obsidian-950">{m.text}</div>
-                    <div className="mt-1 font-mono text-[11px] text-slate-500">
-                      ID #{m.id} · kind: {m.kind} · status: {m.status}
+                <div key={m.id} className="rounded-md border border-linen-300 bg-white p-3 text-xs space-y-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1">
+                      <div className="font-medium text-obsidian-950">{m.text}</div>
+                      <div className="mt-1 font-mono text-[11px] text-slate-500">
+                        ID #{m.id} · kind: {m.kind} · status: {m.status}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingId(editingId === m.id ? null : m.id);
+                          setEditText(m.text);
+                        }}
+                        className="text-slate-500 hover:text-pine-700 p-1"
+                        title="Correct this memory"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleForgetSingle(m.id)}
+                        className="text-slate-400 hover:text-rose-700 p-1"
+                        title="Forget this memory"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleForgetSingle(m.id)}
-                    className="text-slate-400 hover:text-rose-700 p-1"
-                    title="Forget this memory"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  {editingId === m.id && (
+                    <div className="flex gap-2 pt-1 border-t border-linen-200">
+                      <input
+                        type="text"
+                        value={editText}
+                        onChange={(e) => setEditText(e.target.value)}
+                        className="flex-1 rounded border border-linen-300 px-2.5 py-1.5 text-xs focus:border-pine-700 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleCorrectMemory(m.id)}
+                        className="rounded bg-pine-700 px-3 py-1.5 text-xs font-medium text-linen-50 hover:bg-pine-600"
+                      >
+                        Save Fix
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

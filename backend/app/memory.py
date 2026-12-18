@@ -1,7 +1,7 @@
 import logging
 from typing import Any, Dict, List, Optional
 
-from geniffy import AuthenticationError, Geniffy, GeniffyError
+from geniffy import APIConnectionError, AuthenticationError, Geniffy, GeniffyError
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -79,6 +79,18 @@ def _record_log(
     return entry
 
 
+def _format_geniffy_error(exc: GeniffyError) -> tuple[str, Optional[str]]:
+    req_id = getattr(exc, "request_id", None)
+    status_code = getattr(exc, "status", None)
+    parts = [f"Geniffy API error ({type(exc).__name__}"]
+    if status_code:
+        parts[0] += f" {status_code}"
+    parts[0] += f"): {exc.message if hasattr(exc, 'message') else exc}"
+    if req_id:
+        parts.append(f"X-Request-ID={req_id}")
+    return " | ".join(parts), req_id
+
+
 def remember(
     db: Session,
     user_id: int,
@@ -86,8 +98,9 @@ def remember(
     topic: str = "general",
     labels: Optional[Dict[str, str]] = None,
     wait_for_learn: bool = False,
+    as_user_message: bool = False,
 ) -> Dict[str, Any]:
-    """Save information into the user's isolated Geniffy space via mem.memories.add()."""
+    """Save user-provided information into the user's isolated Geniffy space via mem.memories.add()."""
     space_id = space_name_for(user_id)
     mem = space_for(user_id)
     if mem is None:
@@ -113,11 +126,18 @@ def remember(
         merged_labels = {"app": "talentorbit", "topic": topic[:64]}
         if labels:
             merged_labels.update({str(k)[:32]: str(v)[:64] for k, v in labels.items()})
-        source = mem.memories.add(
-            information,
-            title=f"TalentOrbit: {topic}",
-            labels=merged_labels,
-        )
+        if as_user_message:
+            source = mem.memories.add(
+                messages=[{"role": "user", "content": information}],
+                title=f"TalentOrbit: {topic}",
+                labels=merged_labels,
+            )
+        else:
+            source = mem.memories.add(
+                information,
+                title=f"TalentOrbit: {topic}",
+                labels=merged_labels,
+            )
         if wait_for_learn:
             try:
                 source = mem.sources.wait(source.id, timeout=12.0)
@@ -141,9 +161,9 @@ def remember(
             "source_status": source.status,
             "log_id": log.id,
         }
-    except GeniffyError as exc:
-        err = f"Geniffy API error: {exc}"
-        logger.error("Geniffy remember() failed for user %s: %s", user_id, exc)
+    except (AuthenticationError, APIConnectionError, GeniffyError) as exc:
+        err, req_id = _format_geniffy_error(exc)
+        logger.error("Geniffy remember() failed for user=%s space=%s: %s", user_id, space_id, err)
         log = _record_log(
             db,
             user_id=user_id,
@@ -158,6 +178,7 @@ def remember(
             "status": "failed",
             "space": space_id,
             "error": err,
+            "request_id": req_id,
             "log_id": log.id,
         }
     except Exception as exc:
@@ -245,14 +266,15 @@ def recall(
             "status": "synced",
             "space": space_id,
             "mode": mode,
-            "content": content,
+            "content": content or ("Nothing is known about this user yet." if mode == "briefing" else ""),
             "items": items,
         }
-    except GeniffyError as exc:
-        err = f"Geniffy API error: {exc}"
+    except (AuthenticationError, APIConnectionError, GeniffyError) as exc:
+        err, req_id = _format_geniffy_error(exc)
+        logger.error("Geniffy recall(%s) failed for user=%s space=%s: %s", mode, user_id, space_id, err)
         if log_call:
             _record_log(db, user_id, f"recall:{mode}", topic, f"Recall failed for '{topic}'", "failed", error_message=err)
-        return {"retrieved": False, "status": "failed", "space": space_id, "content": "", "items": [], "error": err}
+        return {"retrieved": False, "status": "failed", "space": space_id, "content": "", "items": [], "error": err, "request_id": req_id}
     except Exception as exc:
         err = f"Unexpected Geniffy error: {exc}"
         if log_call:
@@ -308,10 +330,11 @@ def correct_memory(
             response_preview=f"Superseding source {source.id} ({source.status})",
         )
         return {"corrected": True, "status": "synced", "space": space_id, "source_id": source.id, "log_id": log.id}
-    except GeniffyError as exc:
-        err = f"Geniffy correction error: {exc}"
+    except (AuthenticationError, APIConnectionError, GeniffyError) as exc:
+        err, req_id = _format_geniffy_error(exc)
+        logger.error("Geniffy correct_memory() failed for user=%s space=%s: %s", user_id, space_id, err)
         log = _record_log(db, user_id, "correct", "correction", new_information, "failed", error_message=err)
-        return {"corrected": False, "status": "failed", "space": space_id, "error": err, "log_id": log.id}
+        return {"corrected": False, "status": "failed", "space": space_id, "error": err, "request_id": req_id, "log_id": log.id}
 
 
 def forget(
@@ -385,8 +408,9 @@ def forget(
             return {"forgotten": True, "status": "synced", "space": space_id, "deleted_ids": deleted_ids, "log_id": log.id}
 
         return {"forgotten": False, "status": "failed", "space": space_id, "error": "Provide information, memory_id, or erase_all=true."}
-    except GeniffyError as exc:
-        err = f"Geniffy forget error: {exc}"
+    except (AuthenticationError, APIConnectionError, GeniffyError) as exc:
+        err, req_id = _format_geniffy_error(exc)
+        logger.error("Geniffy forget() failed for user=%s space=%s: %s", user_id, space_id, err)
         log = _record_log(
             db,
             user_id=user_id,
@@ -396,7 +420,7 @@ def forget(
             status="failed",
             error_message=err,
         )
-        return {"forgotten": False, "status": "failed", "space": space_id, "error": err, "log_id": log.id}
+        return {"forgotten": False, "status": "failed", "space": space_id, "error": err, "request_id": req_id, "log_id": log.id}
 
 
 def get_memory_overview(db: Session, user_id: int) -> Dict[str, Any]:
@@ -427,8 +451,10 @@ def get_memory_overview(db: Session, user_id: int) -> Dict[str, Any]:
             live_briefing = mem.briefing(cue="career goals skills gaps preferences", budget_chars=2500)
             geniffy_status = "connected"
         except GeniffyError as exc:
+            err, _ = _format_geniffy_error(exc)
+            logger.error("Geniffy get_memory_overview() failed for user=%s space=%s: %s", user_id, space_id, err)
             geniffy_status = "error"
-            geniffy_error = str(exc)
+            geniffy_error = err
         except Exception as exc:
             geniffy_status = "error"
             geniffy_error = str(exc)
