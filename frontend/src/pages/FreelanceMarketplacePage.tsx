@@ -131,16 +131,16 @@ export const FreelanceMarketplacePage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-navy-900">AI Freelancer–Client Marketplace</h1>
-          <p className="text-sm text-slate-500">
-            Two-sided AI matching by technical stack, portfolio projects, availability, and budget compatibility.
+          <h1 className="font-display text-2xl font-bold text-obsidian-950">Freelancer–Client Marketplace</h1>
+          <p className="text-sm text-obsidian-700">
+            Two-sided matching by technical stack, portfolio projects, availability, and budget compatibility.
           </p>
         </div>
         {(user?.role === 'client' || user?.role === 'employer') && (
           <button
             type="button"
             onClick={() => setShowCreate((v) => !v)}
-            className="gradient-btn inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold"
+            className="gradient-btn inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium"
           >
             <Plus className="h-4 w-4" /> Post Client Project
           </button>

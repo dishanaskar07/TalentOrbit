@@ -40,7 +40,7 @@ export const OverviewPage: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-6 w-6 animate-spin text-slate-600" />
+        <Loader2 className="h-6 w-6 animate-spin text-pine-700" />
       </div>
     );
   }
@@ -88,17 +88,18 @@ export const OverviewPage: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      {/* Typographic Header */}
-      <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+      {/* Executive Header Strip */}
+      <div className="rounded-lg border border-obsidian-700 bg-obsidian-950 p-6 text-linen-50 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold text-slate-950 sm:text-3xl">
+          <div className="h-0.5 w-10 bg-brass-500 mb-3" />
+          <h1 className="font-display text-2xl font-bold text-linen-50 sm:text-3xl">
             {user?.full_name}
           </h1>
-          <p className="mt-1 text-sm text-slate-600 max-w-2xl">
+          <p className="mt-1 text-sm text-linen-300 max-w-2xl">
             {profile?.headline || 'Add a headline and skills in My Profile to calibrate matching.'}
           </p>
         </div>
-        <div className="text-xs text-slate-600 font-mono">
+        <div className="rounded-md border border-obsidian-700 bg-obsidian-900 px-3 py-2 text-xs font-mono text-brass-500 self-start sm:self-auto">
           Geniffy: {memoryOverview?.geniffy_configured ? 'Connected' : 'API key not set'}
         </div>
       </div>
@@ -106,23 +107,23 @@ export const OverviewPage: React.FC = () => {
       {/* Metrics Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {kpis.map((kpi) => (
-          <div key={kpi.label} className="rounded-lg border border-slate-200 bg-white p-5">
-            <div className="text-xs font-medium text-slate-500">{kpi.label}</div>
-            <div className="mt-2 font-mono text-2xl font-semibold text-slate-950">{kpi.value}</div>
-            <div className="mt-1 text-xs text-slate-500">{kpi.sub}</div>
+          <div key={kpi.label} className="rounded-lg border border-linen-300 bg-linen-50 p-5">
+            <div className="text-xs font-medium text-obsidian-700">{kpi.label}</div>
+            <div className="mt-2 font-mono text-2xl font-semibold text-obsidian-950">{kpi.value}</div>
+            <div className="mt-1 text-xs text-slate-600">{kpi.sub}</div>
           </div>
         ))}
       </div>
 
       {/* Role Telemetry */}
       {overview?.role_metrics && Object.keys(overview.role_metrics).length > 0 && (
-        <div className="rounded-lg border border-slate-200 bg-white p-5">
-          <div className="text-xs font-medium text-slate-500 mb-3 capitalize">{role} metrics</div>
+        <div className="rounded-lg border border-linen-300 bg-linen-50 p-5">
+          <div className="text-xs font-semibold text-pine-700 mb-3 capitalize">{role} metrics</div>
           <div className="grid gap-4 sm:grid-cols-3">
             {Object.entries(overview.role_metrics).map(([k, v]) => (
-              <div key={k} className="border-l-2 border-slate-900 pl-3">
-                <div className="text-xs text-slate-500 capitalize">{k.replace(/_/g, ' ')}</div>
-                <div className="mt-0.5 font-mono text-lg font-semibold text-slate-950">{String(v)}</div>
+              <div key={k} className="border-l-2 border-brass-500 pl-3">
+                <div className="text-xs text-slate-600 capitalize">{k.replace(/_/g, ' ')}</div>
+                <div className="mt-0.5 font-mono text-lg font-semibold text-obsidian-950">{String(v)}</div>
               </div>
             ))}
           </div>
@@ -132,47 +133,48 @@ export const OverviewPage: React.FC = () => {
       {/* Actions + Chart */}
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-7">
-          <h2 className="font-display text-base font-semibold text-slate-950">Next steps</h2>
-          <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+          <h2 className="font-display text-base font-semibold text-obsidian-950">Next steps</h2>
+          <div className="divide-y divide-linen-200 rounded-lg border border-linen-300 bg-linen-50">
             {roleActions.map((act) => (
               <Link
                 key={act.title}
                 to={act.to}
-                className="flex items-center justify-between p-4 hover:bg-slate-50 transition-colors"
+                className="flex items-center justify-between p-4 hover:bg-linen-100 transition-colors"
               >
                 <div>
-                  <div className="text-sm font-medium text-slate-950">{act.title}</div>
-                  <div className="mt-0.5 text-xs text-slate-500">{act.desc}</div>
+                  <div className="text-sm font-semibold text-obsidian-950">{act.title}</div>
+                  <div className="mt-0.5 text-xs text-slate-600">{act.desc}</div>
                 </div>
-                <ArrowRight className="h-4 w-4 text-slate-400 shrink-0" />
+                <ArrowRight className="h-4 w-4 text-pine-700 shrink-0" />
               </Link>
             ))}
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-6 lg:col-span-5">
-          <h2 className="font-display text-base font-semibold text-slate-950">Readiness snapshot</h2>
-          <p className="text-xs text-slate-500 mb-4">Current scores from your database records</p>
+        <div className="rounded-lg border border-linen-300 bg-linen-50 p-6 lg:col-span-5">
+          <h2 className="font-display text-base font-semibold text-obsidian-950">Readiness snapshot</h2>
+          <p className="text-xs text-slate-600 mb-4">Current scores from your database records</p>
           <div className="h-48">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="name" fontSize={12} stroke="#64748B" />
-                <YAxis fontSize={12} stroke="#64748B" domain={[0, 100]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DDD6C7" />
+                <XAxis dataKey="name" fontSize={12} stroke="#334155" />
+                <YAxis fontSize={12} stroke="#334155" domain={[0, 100]} />
                 <Tooltip
                   contentStyle={{
+                    backgroundColor: '#FAF8F3',
                     borderRadius: '6px',
-                    border: '1px solid #CBD5E1',
+                    border: '1px solid #CFC7B6',
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="value" fill="#0F172A" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="value" fill="#114B3B" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-600">
+          <div className="mt-4 border-t border-linen-200 pt-3 text-xs text-slate-700">
             Employer discoverability:{' '}
-            <strong className="text-slate-900">
+            <strong className="text-obsidian-950">
               {profile?.is_discoverable ? 'Enabled' : 'Private (opt in via My Profile)'}
             </strong>
           </div>

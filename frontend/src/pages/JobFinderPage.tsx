@@ -84,14 +84,14 @@ export const JobFinderPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-navy-900">AI Job &amp; Internship Finder</h1>
-        <p className="text-sm text-slate-500">
-          Matches your resume, skills, and Geniffy-remembered preferences across live public APIs and demo listings.
+        <h1 className="font-display text-2xl font-bold text-obsidian-950">Job &amp; Internship Finder</h1>
+        <p className="text-sm text-obsidian-700">
+          Matches your resume, skills, and saved preferences across live public APIs and sample listings.
         </p>
       </div>
 
       {/* Search Controls */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+      <div className="rounded-lg border border-linen-300 bg-linen-50 p-5 space-y-4">
         <div className="grid gap-3 md:grid-cols-4">
           <div className="md:col-span-2 relative">
             <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
@@ -99,8 +99,8 @@ export const JobFinderPage: React.FC = () => {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Role or skill (leave blank to auto-generate from resume)"
-              className="w-full rounded-xl border border-slate-200 pl-10 pr-3.5 py-2.5 text-sm focus:border-violet-500 focus:outline-none"
+              placeholder="Role or skill (leave blank to infer from resume)"
+              className="w-full rounded-md border border-linen-300 bg-white pl-10 pr-3.5 py-2 text-sm focus:border-pine-700 focus:outline-none"
             />
           </div>
           <input
@@ -108,16 +108,16 @@ export const JobFinderPage: React.FC = () => {
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             placeholder="Location (e.g. Bengaluru, Remote)"
-            className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-violet-500 focus:outline-none"
+            className="rounded-md border border-linen-300 bg-white px-3.5 py-2 text-sm focus:border-pine-700 focus:outline-none"
           />
           <button
             type="button"
             onClick={runSearch}
             disabled={loading}
-            className="gradient-btn rounded-xl px-5 py-2.5 text-sm font-semibold flex items-center justify-center gap-2"
+            className="gradient-btn rounded-md px-5 py-2 text-sm font-medium flex items-center justify-center gap-2"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            AI Match &amp; Discover
+            Search &amp; Rank
           </button>
         </div>
 

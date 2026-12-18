@@ -122,145 +122,148 @@ export const LandingPage: React.FC = () => {
   const active = SCENARIOS.find((s) => s.id === selectedId) || SCENARIOS[0];
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-slate-900">
+    <div className="min-h-screen bg-linen-100 text-obsidian-950">
       <Navbar />
 
-      {/* HERO + SINGLE FOCAL MATCH INSPECTOR */}
-      <section className="mx-auto max-w-6xl px-4 pt-16 pb-20 sm:px-6">
-        <div className="grid items-start gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-6 pt-2">
-            <h1 className="font-display text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl leading-[1.1]">
-              Match resumes, freelance briefs, and hiring specs with inspectable scores.
-            </h1>
+      {/* HERO ON DEEP OBSIDIAN + LIVE MATCH INSPECTOR */}
+      <section className="bg-obsidian-950 text-linen-50 border-b border-obsidian-700">
+        <div className="mx-auto max-w-6xl px-4 pt-16 pb-20 sm:px-6">
+          <div className="grid items-start gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-6 pt-2">
+              <div className="h-0.5 w-12 bg-brass-500 mb-6" />
+              <h1 className="font-display text-4xl font-bold tracking-tight text-linen-50 sm:text-5xl leading-[1.1]">
+                Match resumes, freelance briefs, and hiring specs with inspectable scores.
+              </h1>
 
-            <p className="mt-6 text-base leading-relaxed text-slate-600 max-w-xl">
-              TalentOrbit connects candidates, freelancers, clients, and employers through one
-              TF-IDF and skill-normalization scoring engine, backed by per-user Geniffy memory
-              you can read, correct, or erase.
-            </p>
+              <p className="mt-6 text-base leading-relaxed text-linen-300 max-w-xl">
+                TalentOrbit connects candidates, freelancers, clients, and employers through one
+                TF-IDF and skill-normalization scoring engine, backed by per-user Geniffy memory
+                you can read, correct, or erase.
+              </p>
 
-            <div className="mt-8 flex items-center gap-6">
-              <Link
-                to="/auth?mode=register"
-                className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-5 py-3 text-sm font-medium text-white hover:bg-slate-800 transition-colors"
-              >
-                Create Account <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/auth?mode=login"
-                className="text-sm font-medium text-slate-700 underline underline-offset-4 hover:text-slate-950"
-              >
-                Try demo accounts
-              </Link>
-            </div>
-          </div>
-
-          {/* ONE THING WORTH LOOKING AT: LIVE MATCH INSPECTOR */}
-          <div id="inspector" className="lg:col-span-6 rounded-lg border border-slate-200 bg-white">
-            <div className="flex flex-wrap border-b border-slate-200 bg-slate-50">
-              {SCENARIOS.map((sc) => {
-                const isSelected = sc.id === selectedId;
-                return (
-                  <button
-                    key={sc.id}
-                    type="button"
-                    onClick={() => setSelectedId(sc.id)}
-                    className={`px-4 py-3 text-xs font-medium border-b-2 transition-colors ${
-                      isSelected
-                        ? 'border-slate-900 bg-white text-slate-950'
-                        : 'border-transparent text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    {sc.tab}
-                  </button>
-                );
-              })}
+              <div className="mt-8 flex items-center gap-6">
+                <Link
+                  to="/auth?mode=register"
+                  className="inline-flex items-center gap-2 rounded-md bg-pine-700 px-5 py-3 text-sm font-medium text-linen-50 hover:bg-pine-600 transition-colors"
+                >
+                  Create Account <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  to="/auth?mode=login"
+                  className="text-sm font-medium text-brass-500 underline underline-offset-4 hover:text-linen-50 transition-colors"
+                >
+                  Try demo accounts
+                </Link>
+              </div>
             </div>
 
-            <div className="p-6 space-y-6">
-              <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
-                <div>
-                  <div className="text-xs text-slate-500">{active.subject}</div>
-                  <div className="mt-1 font-display text-lg font-semibold text-slate-950">
-                    {active.target}
-                  </div>
-                </div>
-                <div className="text-right shrink-0">
-                  <div className="font-mono text-2xl font-semibold text-slate-950">
-                    {active.totalScore}%
-                  </div>
-                  <div className="text-xs text-slate-500">Computed match</div>
-                </div>
+            {/* ONE FOCAL ARTIFACT: INTERACTIVE MATCH INSPECTOR */}
+            <div id="inspector" className="lg:col-span-6 rounded-lg border border-obsidian-700 bg-obsidian-900">
+              <div className="flex flex-wrap border-b border-obsidian-700 bg-obsidian-950">
+                {SCENARIOS.map((sc) => {
+                  const isSelected = sc.id === selectedId;
+                  return (
+                    <button
+                      key={sc.id}
+                      type="button"
+                      onClick={() => setSelectedId(sc.id)}
+                      className={`px-4 py-3 text-xs font-medium border-b-2 transition-colors ${
+                        isSelected
+                          ? 'border-brass-500 bg-obsidian-900 text-linen-50'
+                          : 'border-transparent text-linen-300/70 hover:text-linen-50'
+                      }`}
+                    >
+                      {sc.tab}
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="space-y-3">
-                {active.factors.map((f) => (
-                  <div key={f.name} className="space-y-1">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-slate-700">
-                        {f.name} <span className="font-mono text-slate-400">({f.weight})</span>
-                      </span>
-                      <span className="font-mono font-medium text-slate-900">{f.score}%</span>
-                    </div>
-                    <div className="h-1.5 w-full rounded-sm bg-slate-100 overflow-hidden">
-                      <div
-                        className="h-full bg-slate-900 transition-all duration-300"
-                        style={{ width: `${f.score}%` }}
-                      />
+              <div className="p-6 space-y-6">
+                <div className="flex items-start justify-between gap-4 border-b border-obsidian-700 pb-4">
+                  <div>
+                    <div className="text-xs text-linen-300">{active.subject}</div>
+                    <div className="mt-1 font-display text-lg font-semibold text-linen-50">
+                      {active.target}
                     </div>
                   </div>
-                ))}
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2 border-t border-slate-100 pt-4 text-xs">
-                <div>
-                  <div className="font-medium text-slate-700 mb-2">Matched skills</div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {active.matchedSkills.map((s) => (
-                      <span
-                        key={s}
-                        className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-xs text-slate-800"
-                      >
-                        {s}
-                      </span>
-                    ))}
+                  <div className="text-right shrink-0">
+                    <div className="font-mono text-2xl font-semibold text-brass-500">
+                      {active.totalScore}%
+                    </div>
+                    <div className="text-xs text-linen-300/80">Computed match</div>
                   </div>
                 </div>
-                <div>
-                  <div className="font-medium text-slate-700 mb-2">Missing skills</div>
-                  {active.missingSkills.length === 0 ? (
-                    <span className="text-slate-500">None for this requirement</span>
-                  ) : (
+
+                <div className="space-y-3">
+                  {active.factors.map((f) => (
+                    <div key={f.name} className="space-y-1">
+                      <div className="flex justify-between text-xs">
+                        <span className="text-linen-200">
+                          {f.name} <span className="font-mono text-linen-300/60">({f.weight})</span>
+                        </span>
+                        <span className="font-mono font-medium text-linen-50">{f.score}%</span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-sm bg-obsidian-800 overflow-hidden">
+                        <div
+                          className="h-full bg-pine-500 transition-all duration-300"
+                          style={{ width: `${f.score}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2 border-t border-obsidian-700 pt-4 text-xs">
+                  <div>
+                    <div className="font-medium text-linen-200 mb-2">Matched skills</div>
                     <div className="flex flex-wrap gap-1.5">
-                      {active.missingSkills.map((s) => (
+                      {active.matchedSkills.map((s) => (
                         <span
                           key={s}
-                          className="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 font-mono text-xs text-amber-900"
+                          className="rounded border border-obsidian-700 bg-obsidian-800 px-2 py-0.5 font-mono text-xs text-linen-100"
                         >
                           {s}
                         </span>
                       ))}
                     </div>
-                  )}
+                  </div>
+                  <div>
+                    <div className="font-medium text-linen-200 mb-2">Missing skills</div>
+                    {active.missingSkills.length === 0 ? (
+                      <span className="text-linen-300/70">None for this requirement</span>
+                    ) : (
+                      <div className="flex flex-wrap gap-1.5">
+                        {active.missingSkills.map((s) => (
+                          <span
+                            key={s}
+                            className="rounded border border-brass-600/60 bg-brass-600/15 px-2 py-0.5 font-mono text-xs text-brass-500"
+                          >
+                            {s}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              <div className="rounded-md border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-700">
-                {active.memoryRecord}
+                <div className="rounded-md border border-obsidian-700 bg-obsidian-950 p-3 font-mono text-xs text-linen-300">
+                  {active.memoryRecord}
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* MODULES GRID — CLEAN, LEFT-ALIGNED, NO ICON BOXES */}
-      <section id="modules" className="border-t border-slate-200 bg-white py-20">
+      {/* MODULES GRID — WARM LINEN & IVORY */}
+      <section id="modules" className="bg-linen-100 py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="max-w-2xl">
-            <h2 className="font-display text-2xl font-bold text-slate-950 sm:text-3xl">
+            <h2 className="font-display text-2xl font-bold text-obsidian-950 sm:text-3xl">
               Six connected tools in one workspace
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-obsidian-700">
               Every module reads from the same profile record and writes auditable updates to your
               memory space.
             </p>
@@ -270,16 +273,16 @@ export const LandingPage: React.FC = () => {
             {MODULES.map((m) => (
               <div
                 key={m.title}
-                className="flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-6"
+                className="flex flex-col justify-between rounded-lg border border-linen-300 bg-linen-50 p-6 hover:border-brass-600 transition-colors"
               >
                 <div>
-                  <h3 className="font-display text-base font-semibold text-slate-950">{m.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{m.detail}</p>
+                  <h3 className="font-display text-base font-semibold text-obsidian-950">{m.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-obsidian-700">{m.detail}</p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-slate-100">
+                <div className="mt-6 pt-4 border-t border-linen-200">
                   <Link
                     to={m.action}
-                    className="text-xs font-medium text-blue-700 hover:underline"
+                    className="text-xs font-semibold text-pine-700 hover:underline"
                   >
                     {m.linkLabel} →
                   </Link>
@@ -290,55 +293,55 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* MEMORY & PRIVACY SECTION */}
-      <section id="memory" className="border-t border-slate-200 bg-[#FAFAFA] py-20">
+      {/* MEMORY & PRIVACY SECTION — WARM IVORY CONTRAST */}
+      <section id="memory" className="border-t border-linen-300 bg-linen-200/70 py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid gap-12 lg:grid-cols-12 items-start">
             <div className="lg:col-span-5">
-              <h2 className="font-display text-2xl font-bold text-slate-950 sm:text-3xl">
+              <h2 className="font-display text-2xl font-bold text-obsidian-950 sm:text-3xl">
                 Server-side Geniffy memory with an audit trail
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              <p className="mt-3 text-sm leading-relaxed text-obsidian-700">
                 API keys stay strictly on the backend. Every write, recall, correction, and erasure
                 records its real status—synced, unconfigured, or failed—so you always know what is
                 persisted.
               </p>
             </div>
 
-            <div className="lg:col-span-7 rounded-lg border border-slate-200 bg-white overflow-hidden">
+            <div className="lg:col-span-7 rounded-lg border border-linen-300 bg-linen-50 overflow-hidden">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <thead className="border-b border-linen-300 bg-linen-100 text-obsidian-800">
                   <tr>
-                    <th className="px-4 py-3 font-medium">Function</th>
-                    <th className="px-4 py-3 font-medium">SDK Call</th>
-                    <th className="px-4 py-3 font-medium">When It Runs</th>
+                    <th className="px-4 py-3 font-semibold">Function</th>
+                    <th className="px-4 py-3 font-semibold">SDK Call</th>
+                    <th className="px-4 py-3 font-semibold">When It Runs</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 font-mono text-slate-800">
+                <tbody className="divide-y divide-linen-200 font-mono text-obsidian-900">
                   <tr>
                     <td className="px-4 py-3">space_for(user_id)</td>
                     <td className="px-4 py-3">client.space(...)</td>
-                    <td className="px-4 py-3 font-sans text-slate-600">Isolates each account space</td>
+                    <td className="px-4 py-3 font-sans text-obsidian-700">Isolates each account space</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-3">remember(...)</td>
                     <td className="px-4 py-3">mem.memories.add(...)</td>
-                    <td className="px-4 py-3 font-sans text-slate-600">Profile edits, resumes, searches</td>
+                    <td className="px-4 py-3 font-sans text-obsidian-700">Profile edits, resumes, searches</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-3">recall(...)</td>
                     <td className="px-4 py-3">context_full / briefing_full</td>
-                    <td className="px-4 py-3 font-sans text-slate-600">Session return &amp; resume/gap analysis</td>
+                    <td className="px-4 py-3 font-sans text-obsidian-700">Session return &amp; resume/gap analysis</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-3">correct_memory(...)</td>
                     <td className="px-4 py-3">mem.memories.correct(...)</td>
-                    <td className="px-4 py-3 font-sans text-slate-600">Target role change or completed skill</td>
+                    <td className="px-4 py-3 font-sans text-obsidian-700">Target role change or completed skill</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-3">forget(...)</td>
                     <td className="px-4 py-3">client.forget_space(...)</td>
-                    <td className="px-4 py-3 font-sans text-slate-600">User clicks Forget My Information</td>
+                    <td className="px-4 py-3 font-sans text-obsidian-700">User clicks Forget My Information</td>
                   </tr>
                 </tbody>
               </table>
@@ -347,14 +350,14 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* SIMPLE GROUNDED FOOTER */}
-      <footer className="border-t border-slate-200 bg-white py-8">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-4 text-xs text-slate-500 sm:flex-row sm:px-6">
+      {/* GROUNDED DARK FOOTER */}
+      <footer className="border-t border-obsidian-700 bg-obsidian-950 py-8 text-linen-300">
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-4 text-xs sm:flex-row sm:px-6">
           <span>TalentOrbit — Career, Freelance &amp; Hiring Workspace</span>
           <div className="flex gap-6">
-            <Link to="/auth?mode=login" className="hover:text-slate-900">Sign In</Link>
-            <Link to="/auth?mode=register" className="hover:text-slate-900">Register</Link>
-            <Link to="/dashboard" className="hover:text-slate-900">Dashboard</Link>
+            <Link to="/auth?mode=login" className="hover:text-linen-50">Sign In</Link>
+            <Link to="/auth?mode=register" className="hover:text-linen-50">Register</Link>
+            <Link to="/dashboard" className="hover:text-linen-50">Dashboard</Link>
           </div>
         </div>
       </footer>

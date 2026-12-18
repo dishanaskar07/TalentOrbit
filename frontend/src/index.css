@@ -14,17 +14,17 @@
   }
 
   body {
-    @apply bg-[#FAFAFA] text-slate-900;
+    @apply bg-[#EFECE3] text-[#14171A];
   }
 }
 
 @layer utilities {
   .gradient-btn {
-    @apply bg-slate-900 text-white hover:bg-slate-800 active:bg-slate-950 transition-colors duration-150;
+    @apply bg-[#114B3B] text-[#FAF8F3] hover:bg-[#17604C] active:bg-[#0D3B2E] transition-colors duration-150;
   }
 
   .premium-card {
-    @apply rounded-lg border border-slate-200 bg-white transition-colors duration-150 hover:border-slate-300;
+    @apply rounded-lg border border-[#D8D1C2] bg-[#FAF8F3] transition-colors duration-150 hover:border-[#B8AE9A];
   }
 }
 
@@ -36,9 +36,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.3);
+  background: rgba(20, 23, 26, 0.25);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.5);
+  background: rgba(20, 23, 26, 0.45);
 }

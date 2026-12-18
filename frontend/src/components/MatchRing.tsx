@@ -13,7 +13,7 @@ export const MatchRing: React.FC<MatchRingProps> = ({ score, label = 'Match', si
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (clamped / 100) * circumference;
 
-  const color = clamped >= 80 ? '#059669' : clamped >= 60 ? '#1D4ED8' : '#475569';
+  const color = clamped >= 80 ? '#114B3B' : clamped >= 60 ? '#A67B28' : '#334155';
 
   return (
     <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
@@ -23,7 +23,7 @@ export const MatchRing: React.FC<MatchRingProps> = ({ score, label = 'Match', si
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#E2E8F0"
+          stroke="#DDD6C7"
           strokeWidth={stroke}
         />
         <circle
@@ -39,8 +39,8 @@ export const MatchRing: React.FC<MatchRingProps> = ({ score, label = 'Match', si
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center leading-none">
-        <span className="font-mono text-xs font-semibold text-slate-900">{clamped}%</span>
-        <span className="text-[10px] text-slate-500 mt-0.5">{label}</span>
+        <span className="font-mono text-xs font-semibold text-obsidian-950">{clamped}%</span>
+        <span className="text-[10px] text-slate-600 mt-0.5">{label}</span>
       </div>
     </div>
   );

@@ -119,15 +119,15 @@ export const TalentFinderPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-navy-900">AI Talent Finder &amp; Pipeline</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="font-display text-2xl font-bold text-obsidian-950">Talent Finder &amp; Pipeline</h1>
+          <p className="text-sm text-obsidian-700">
             Searches only candidates who explicitly consented to profile discoverability.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setShowNew((v) => !v)}
-          className="gradient-btn inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold"
+          className="gradient-btn inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium"
         >
           <Plus className="h-4 w-4" /> New Hiring Requirement
         </button>
