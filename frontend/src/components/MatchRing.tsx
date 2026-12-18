@@ -6,19 +6,14 @@ interface MatchRingProps {
   size?: number;
 }
 
-export const MatchRing: React.FC<MatchRingProps> = ({ score, label = 'Match', size = 62 }) => {
+export const MatchRing: React.FC<MatchRingProps> = ({ score, label = 'Match', size = 60 }) => {
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
-  const stroke = 5;
+  const stroke = 4;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (clamped / 100) * circumference;
 
-  const color =
-    clamped >= 80
-      ? '#10B981'
-      : clamped >= 60
-      ? '#7C3AED'
-      : '#3B82F6';
+  const color = clamped >= 80 ? '#059669' : clamped >= 60 ? '#1D4ED8' : '#475569';
 
   return (
     <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
@@ -28,7 +23,7 @@ export const MatchRing: React.FC<MatchRingProps> = ({ score, label = 'Match', si
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(148, 163, 184, 0.2)"
+          stroke="#E2E8F0"
           strokeWidth={stroke}
         />
         <circle
@@ -38,15 +33,14 @@ export const MatchRing: React.FC<MatchRingProps> = ({ score, label = 'Match', si
           fill="none"
           stroke={color}
           strokeWidth={stroke}
-          strokeLinecap="round"
+          strokeLinecap="butt"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          style={{ transition: 'stroke-dashoffset 0.6s ease' }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center leading-none">
-        <span className="text-xs font-extrabold text-navy-900">{clamped}%</span>
-        <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-400 mt-0.5">{label}</span>
+        <span className="font-mono text-xs font-semibold text-slate-900">{clamped}%</span>
+        <span className="text-[10px] text-slate-500 mt-0.5">{label}</span>
       </div>
     </div>
   );

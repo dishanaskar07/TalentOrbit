@@ -159,11 +159,11 @@ export const SkillGapPage: React.FC = () => {
         <div className="space-y-6">
           {/* Readiness Summary */}
           <div className="grid gap-4 md:grid-cols-3">
-            <div className="rounded-2xl bg-gradient-to-br from-navy-900 to-violet-950 p-6 text-white shadow-lg">
-              <div className="flex items-center gap-2 text-xs text-cyan-300 font-semibold">
-                <Target className="h-4 w-4" /> TARGET ROLE READINESS
+            <div className="rounded-lg border border-slate-200 bg-slate-900 p-6 text-white">
+              <div className="flex items-center gap-2 text-xs text-slate-300 font-medium">
+                <Target className="h-4 w-4" /> Role readiness
               </div>
-              <div className="mt-2 text-3xl font-extrabold">{active.readiness_score}%</div>
+              <div className="mt-2 font-mono text-3xl font-semibold">{active.readiness_score}%</div>
               <div className="mt-1 text-xs text-slate-300">{active.target_role}</div>
             </div>
 

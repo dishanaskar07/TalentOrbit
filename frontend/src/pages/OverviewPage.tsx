@@ -1,19 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  Award,
-  BrainCircuit,
-  Briefcase,
-  CheckCircle2,
-  Cpu,
-  FileText,
-  Layers,
-  Loader2,
-  Target,
-  TrendingUp,
-  Users,
-} from 'lucide-react';
+import { ArrowRight, Loader2 } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -53,7 +40,7 @@ export const OverviewPage: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-7 w-7 animate-spin text-violet-600" />
+        <Loader2 className="h-6 w-6 animate-spin text-slate-600" />
       </div>
     );
   }
@@ -70,160 +57,103 @@ export const OverviewPage: React.FC = () => {
   const roleActions =
     role === 'freelancer'
       ? [
-          { title: 'Browse AI-Matched Client Projects', to: '/dashboard/freelance', icon: Layers, desc: 'Projects ranked by stack, budget & portfolio relevance.' },
-          { title: 'Update Freelancer Profile & Portfolio', to: '/dashboard/profile', icon: Users, desc: 'Configure hourly rate, availability & showcases.' },
-          { title: 'Inspect Geniffy Memory', to: '/dashboard/memory', icon: BrainCircuit, desc: 'Review remembered project preferences & client history.' },
+          { title: 'Browse matched client projects', to: '/dashboard/freelance', desc: 'Ranked by skill overlap, portfolio, and rate.' },
+          { title: 'Update freelancer profile & portfolio', to: '/dashboard/profile', desc: 'Edit hourly rate, availability, and project history.' },
+          { title: 'Inspect Geniffy memory log', to: '/dashboard/memory', desc: 'See stored preferences and sync status.' },
         ]
       : role === 'client'
       ? [
-          { title: 'Post Project & Rank Freelancers', to: '/dashboard/freelance', icon: Layers, desc: 'Submit your project brief and inspect top AI matches.' },
-          { title: 'Inspect Geniffy Memory', to: '/dashboard/memory', icon: BrainCircuit, desc: 'Review remembered project specs & tech preferences.' },
-          { title: 'Update Client Organization Profile', to: '/dashboard/profile', icon: Briefcase, desc: 'Set budget & industry preferences.' },
+          { title: 'Post project & rank freelancers', to: '/dashboard/freelance', desc: 'Submit a project brief and inspect ranked freelancers.' },
+          { title: 'Inspect Geniffy memory log', to: '/dashboard/memory', desc: 'Review stored project requirements and sync status.' },
+          { title: 'Update client profile', to: '/dashboard/profile', desc: 'Set company details and budget preferences.' },
         ]
       : role === 'employer'
       ? [
-          { title: 'AI Talent Finder & Pipeline', to: '/dashboard/talent-finder', icon: Users, desc: 'Create hiring specs & rank discoverable candidates.' },
-          { title: 'Company & Recruitment Profile', to: '/dashboard/profile', icon: Briefcase, desc: 'Manage organization details and hiring criteria.' },
-          { title: 'Inspect Geniffy Memory', to: '/dashboard/memory', icon: BrainCircuit, desc: 'Review remembered candidate searches & preferences.' },
+          { title: 'Talent Finder & recruitment pipeline', to: '/dashboard/talent-finder', desc: 'Create hiring requirements and search discoverable candidates.' },
+          { title: 'Update company profile', to: '/dashboard/profile', desc: 'Manage organization details and hiring criteria.' },
+          { title: 'Inspect Geniffy memory log', to: '/dashboard/memory', desc: 'Review stored candidate searches and preferences.' },
         ]
       : [
-          { title: 'Build or Analyze AI Resume', to: '/dashboard/resume', icon: FileText, desc: 'Generate ATS-ready PDFs or upload an existing resume.' },
-          { title: 'Discover Ranked Jobs & Internships', to: '/dashboard/jobs', icon: Briefcase, desc: 'Match against live public APIs and demo roles.' },
-          { title: 'Analyze Skill Gaps & Roadmap', to: '/dashboard/skill-gap', icon: Target, desc: 'Identify missing skills and track learning progress.' },
+          { title: 'Build or analyze a resume', to: '/dashboard/resume', desc: 'Edit sections, run ATS checks, upload or export PDFs.' },
+          { title: 'Search jobs & internships', to: '/dashboard/jobs', desc: 'Rank live public API and demo listings against your resume.' },
+          { title: 'Run skill gap analysis', to: '/dashboard/skill-gap', desc: 'Compare your current stack to a target role and track progress.' },
         ];
 
   const kpis = [
-    {
-      label: 'Technical Skills',
-      value: overview?.skills_count ?? 0,
-      sub: 'Indexed for matching',
-      icon: Cpu,
-      tone: 'bg-violet-50 text-violet-600',
-    },
-    {
-      label: 'Top ATS Score',
-      value: `${overview?.top_ats_score ?? 0}%`,
-      sub: `${overview?.resumes_count ?? 0} saved resume(s)`,
-      icon: Award,
-      tone: 'bg-blue-50 text-blue-600',
-    },
-    {
-      label: 'Role Readiness',
-      value: `${overview?.readiness_score ?? 0}%`,
-      sub: `${overview?.missing_skills_count ?? 0} skill gap(s) left`,
-      icon: TrendingUp,
-      tone: 'bg-emerald-50 text-emerald-600',
-    },
-    {
-      label: 'Geniffy Memory Events',
-      value: overview?.memory_events_count ?? 0,
-      sub: `${overview?.geniffy_synced_count ?? 0} cloud-synced`,
-      icon: BrainCircuit,
-      tone: 'bg-cyan-50 text-cyan-700',
-    },
+    { label: 'Technical skills', value: overview?.skills_count ?? 0, sub: 'Indexed for matching' },
+    { label: 'Top resume ATS', value: `${overview?.top_ats_score ?? 0}%`, sub: `${overview?.resumes_count ?? 0} saved resume(s)` },
+    { label: 'Role readiness', value: `${overview?.readiness_score ?? 0}%`, sub: `${overview?.missing_skills_count ?? 0} missing skill(s)` },
+    { label: 'Memory events', value: overview?.memory_events_count ?? 0, sub: `${overview?.geniffy_synced_count ?? 0} synced to Geniffy` },
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Executive Welcome Hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-violet-950 p-6 sm:p-8 text-white shadow-2xl border border-white/10">
-        <div className="pointer-events-none absolute -top-24 right-0 h-64 w-64 rounded-full bg-violet-500/20 blur-[90px]" />
-        <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-[11px] font-semibold text-cyan-300">
-              {role.replace('_', ' ').toUpperCase()} WORKSPACE
-            </span>
-            <h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">
-              Welcome back, {user?.full_name}
-            </h1>
-            <p className="mt-1.5 text-sm text-slate-300 max-w-2xl">
-              {profile?.headline || 'Complete your profile so TalentOrbit AI + Geniffy can personalize every match and roadmap.'}
-            </p>
-          </div>
-          <Link
-            to="/dashboard/memory"
-            className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition-all self-start"
-          >
-            <BrainCircuit className="h-4 w-4 text-cyan-300" />
-            <span>
-              Geniffy:{' '}
-              <strong className={memoryOverview?.geniffy_configured ? 'text-emerald-300' : 'text-amber-300'}>
-                {memoryOverview?.geniffy_configured ? 'Connected' : 'API Key Needed'}
-              </strong>
-            </span>
-          </Link>
+    <div className="space-y-8">
+      {/* Typographic Header */}
+      <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-slate-950 sm:text-3xl">
+            {user?.full_name}
+          </h1>
+          <p className="mt-1 text-sm text-slate-600 max-w-2xl">
+            {profile?.headline || 'Add a headline and skills in My Profile to calibrate matching.'}
+          </p>
+        </div>
+        <div className="text-xs text-slate-600 font-mono">
+          Geniffy: {memoryOverview?.geniffy_configured ? 'Connected' : 'API key not set'}
         </div>
       </div>
 
-      {/* KPI Row */}
+      {/* Metrics Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {kpis.map((kpi) => {
-          const Icon = kpi.icon;
-          return (
-            <div key={kpi.label} className="premium-card p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500">{kpi.label}</span>
-                <div className={`flex h-8 w-8 items-center justify-center rounded-xl ${kpi.tone}`}>
-                  <Icon className="h-4 w-4" />
-                </div>
-              </div>
-              <div className="mt-3 font-display text-2xl font-extrabold text-navy-900">{kpi.value}</div>
-              <div className="mt-1 text-xs text-slate-500">{kpi.sub}</div>
-            </div>
-          );
-        })}
+        {kpis.map((kpi) => (
+          <div key={kpi.label} className="rounded-lg border border-slate-200 bg-white p-5">
+            <div className="text-xs font-medium text-slate-500">{kpi.label}</div>
+            <div className="mt-2 font-mono text-2xl font-semibold text-slate-950">{kpi.value}</div>
+            <div className="mt-1 text-xs text-slate-500">{kpi.sub}</div>
+          </div>
+        ))}
       </div>
 
-      {/* Role-specific Telemetry */}
+      {/* Role Telemetry */}
       {overview?.role_metrics && Object.keys(overview.role_metrics).length > 0 && (
-        <div className="rounded-2xl border border-violet-200/80 bg-gradient-to-r from-violet-50/80 to-blue-50/60 p-5">
-          <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-violet-700 mb-3">
-            Role Telemetry · {role}
-          </div>
+        <div className="rounded-lg border border-slate-200 bg-white p-5">
+          <div className="text-xs font-medium text-slate-500 mb-3 capitalize">{role} metrics</div>
           <div className="grid gap-4 sm:grid-cols-3">
             {Object.entries(overview.role_metrics).map(([k, v]) => (
-              <div key={k} className="rounded-xl bg-white p-4 border border-violet-100 shadow-sm">
+              <div key={k} className="border-l-2 border-slate-900 pl-3">
                 <div className="text-xs text-slate-500 capitalize">{k.replace(/_/g, ' ')}</div>
-                <div className="mt-1 font-display text-xl font-extrabold text-navy-900">{String(v)}</div>
+                <div className="mt-0.5 font-mono text-lg font-semibold text-slate-950">{String(v)}</div>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* Next Actions + Chart */}
+      {/* Actions + Chart */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-3.5 lg:col-span-7">
-          <h3 className="font-display text-base font-bold text-navy-900">Recommended Next Actions</h3>
-          <div className="grid gap-3.5">
-            {roleActions.map((act) => {
-              const Icon = act.icon;
-              return (
-                <Link
-                  key={act.title}
-                  to={act.to}
-                  className="premium-card group flex items-center justify-between p-5"
-                >
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-50 to-blue-50 text-violet-600 border border-violet-100 group-hover:scale-105 transition-transform">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <div className="font-display text-sm font-bold text-navy-900">{act.title}</div>
-                      <div className="mt-0.5 text-xs text-slate-600">{act.desc}</div>
-                    </div>
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-slate-400 group-hover:translate-x-1 group-hover:text-violet-600 transition-all shrink-0" />
-                </Link>
-              );
-            })}
+        <div className="space-y-3 lg:col-span-7">
+          <h2 className="font-display text-base font-semibold text-slate-950">Next steps</h2>
+          <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+            {roleActions.map((act) => (
+              <Link
+                key={act.title}
+                to={act.to}
+                className="flex items-center justify-between p-4 hover:bg-slate-50 transition-colors"
+              >
+                <div>
+                  <div className="text-sm font-medium text-slate-950">{act.title}</div>
+                  <div className="mt-0.5 text-xs text-slate-500">{act.desc}</div>
+                </div>
+                <ArrowRight className="h-4 w-4 text-slate-400 shrink-0" />
+              </Link>
+            ))}
           </div>
         </div>
 
-        <div className="premium-card p-6 lg:col-span-5">
-          <h3 className="font-display text-base font-bold text-navy-900">Profile &amp; Readiness Snapshot</h3>
-          <p className="text-xs text-slate-500 mb-4">Live metrics synced from PostgreSQL</p>
-          <div className="h-52">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 lg:col-span-5">
+          <h2 className="font-display text-base font-semibold text-slate-950">Readiness snapshot</h2>
+          <p className="text-xs text-slate-500 mb-4">Current scores from your database records</p>
+          <div className="h-48">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
@@ -231,23 +161,20 @@ export const OverviewPage: React.FC = () => {
                 <YAxis fontSize={12} stroke="#64748B" domain={[0, 100]} />
                 <Tooltip
                   contentStyle={{
-                    borderRadius: '12px',
-                    border: '1px solid #E2E8F0',
+                    borderRadius: '6px',
+                    border: '1px solid #CBD5E1',
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="value" fill="#7C3AED" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="value" fill="#0F172A" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600 flex items-start gap-2 border border-slate-200/70">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-            <span>
-              Discoverability:{' '}
-              <strong className="text-navy-900">
-                {profile?.is_discoverable ? 'Visible to authorized employers' : 'Private (Opt-in via Profile)'}
-              </strong>
-            </span>
+          <div className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-600">
+            Employer discoverability:{' '}
+            <strong className="text-slate-900">
+              {profile?.is_discoverable ? 'Enabled' : 'Private (opt in via My Profile)'}
+            </strong>
           </div>
         </div>
       </div>

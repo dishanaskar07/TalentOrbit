@@ -1,33 +1,22 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  ArrowLeft,
-  BrainCircuit,
-  Briefcase,
-  Building2,
-  CheckCircle2,
-  GraduationCap,
-  Loader2,
-  Sparkles,
-  UserCheck,
-  Zap,
-} from 'lucide-react';
+import { ArrowLeft, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import type { UserRole } from '../types';
 
-const ROLES: Array<{ value: UserRole; label: string; desc: string; icon: React.ElementType }> = [
-  { value: 'student', label: 'Student', desc: 'Internships, resumes & skill gaps', icon: GraduationCap },
-  { value: 'job_seeker', label: 'Job Seeker', desc: 'Full-time roles & ATS prep', icon: UserCheck },
-  { value: 'freelancer', label: 'Freelancer', desc: 'Portfolios & client matches', icon: Zap },
-  { value: 'client', label: 'Client', desc: 'Post briefs & hire freelancers', icon: Briefcase },
-  { value: 'employer', label: 'Employer', desc: 'Search discoverable talent', icon: Building2 },
+const ROLES: Array<{ value: UserRole; label: string; desc: string }> = [
+  { value: 'student', label: 'Student', desc: 'Internships, resumes & skill gaps' },
+  { value: 'job_seeker', label: 'Job Seeker', desc: 'Full-time roles & ATS prep' },
+  { value: 'freelancer', label: 'Freelancer', desc: 'Portfolios & client project briefs' },
+  { value: 'client', label: 'Client', desc: 'Post briefs & hire freelancers' },
+  { value: 'employer', label: 'Employer', desc: 'Search discoverable candidates' },
 ];
 
 const DEMO_ACCOUNTS = [
-  { label: 'Student (Demo A)', email: 'aarav.student@talentorbit.demo', badge: 'Aarav Sharma' },
-  { label: 'Freelancer (Demo B)', email: 'kavya.freelance@talentorbit.demo', badge: 'Kavya Nair' },
-  { label: 'Client (Demo B)', email: 'sara.client@talentorbit.demo', badge: 'Sara Deshmukh' },
-  { label: 'Employer (Demo C)', email: 'vikram.employer@talentorbit.demo', badge: 'Vikram Mehta' },
+  { label: 'Student', email: 'aarav.student@talentorbit.demo', name: 'Aarav Sharma' },
+  { label: 'Freelancer', email: 'kavya.freelance@talentorbit.demo', name: 'Kavya Nair' },
+  { label: 'Client', email: 'sara.client@talentorbit.demo', name: 'Sara Deshmukh' },
+  { label: 'Employer', email: 'vikram.employer@talentorbit.demo', name: 'Vikram Mehta' },
 ];
 
 export const AuthPage: React.FC = () => {
@@ -56,7 +45,7 @@ export const AuthPage: React.FC = () => {
       }
       navigate('/dashboard');
     } catch (err: any) {
-      setError(err?.response?.data?.detail || 'Authentication failed. Please check your credentials.');
+      setError(err?.response?.data?.detail || 'Authentication failed. Check your email and password.');
     } finally {
       setSubmitting(false);
     }
@@ -76,207 +65,143 @@ export const AuthPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-navy-950 text-white grid lg:grid-cols-12">
-      {/* Left Brand Panel */}
-      <div className="hidden lg:flex lg:col-span-5 flex-col justify-between bg-grid-dark relative overflow-hidden border-r border-white/10 p-12">
-        <div className="pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full bg-violet-600/25 blur-[130px]" />
-        <div className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 rounded-full bg-blue-600/20 blur-[120px]" />
+    <div className="min-h-screen bg-[#FAFAFA] text-slate-900 flex flex-col justify-center px-4 py-12 sm:px-6">
+      <div className="mx-auto w-full max-w-md">
+        <Link to="/" className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-slate-900">
+          <ArrowLeft className="h-4 w-4" /> Back to TalentOrbit
+        </Link>
 
-        <div className="relative">
-          <Link to="/" className="inline-flex items-center gap-2 text-xs font-medium text-slate-400 hover:text-white">
-            <ArrowLeft className="h-4 w-4" /> Back to TalentOrbit AI
-          </Link>
-          <div className="mt-10 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-blue-500 shadow-lg shadow-violet-600/30">
-              <Sparkles className="h-5 w-5 text-white" />
-            </div>
-            <div>
-              <div className="font-display text-xl font-extrabold">TalentOrbit AI</div>
-              <div className="text-xs text-cyan-300">Where Talent Meets Opportunity</div>
-            </div>
-          </div>
-
-          <h2 className="mt-10 font-display text-3xl font-extrabold leading-tight">
-            One intelligent orbit for careers, freelancing, and hiring.
-          </h2>
-          <p className="mt-4 text-sm text-slate-300 leading-relaxed">
-            Every account gets a dedicated role workspace, explainable AI matching, and an isolated
-            Geniffy memory space that grows smarter over time.
+        <div className="rounded-lg border border-slate-200 bg-white p-6 sm:p-8">
+          <h1 className="font-display text-2xl font-bold text-slate-950">
+            {mode === 'login' ? 'Sign in' : 'Create account'}
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            {mode === 'login'
+              ? 'Access your workspace, saved resumes, and matches.'
+              : 'Pick your account role to set up your workspace.'}
           </p>
 
-          <div className="mt-8 space-y-3 text-xs text-slate-200">
-            {[
-              'ATS Resume Builder with PDF upload & export',
-              'Live + demo Job & Internship discovery with match scores',
-              'Two-sided Freelancer–Client & Consent-First Talent Finder',
-              'Geniffy Persistent Memory & Skill Gap Roadmaps',
-            ].map((item) => (
-              <div key={item} className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                <span>{item}</span>
-              </div>
-            ))}
+          <div className="mt-6 grid grid-cols-2 rounded-md border border-slate-200 bg-slate-50 p-1">
+            <button
+              type="button"
+              onClick={() => { setMode('login'); setError(''); }}
+              className={`rounded py-1.5 text-xs font-medium transition-colors ${
+                mode === 'login' ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => { setMode('register'); setError(''); }}
+              className={`rounded py-1.5 text-xs font-medium transition-colors ${
+                mode === 'register' ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              Create Account
+            </button>
           </div>
-        </div>
 
-        <div className="relative rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-md">
-          <div className="flex items-center gap-2 text-xs font-semibold text-cyan-300">
-            <BrainCircuit className="h-4 w-4" /> Geniffy Isolated User Spaces
-          </div>
-          <p className="mt-1 text-xs text-slate-400">
-            Your preferences, skill gaps, and goals stay server-side in your private Geniffy memory space.
-          </p>
-        </div>
-      </div>
-
-      {/* Right Auth Card */}
-      <div className="lg:col-span-7 flex flex-col justify-center px-4 py-10 sm:px-8 lg:px-14 relative">
-        <div className="mx-auto w-full max-w-lg">
-          <Link to="/" className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-slate-400 hover:text-white lg:hidden">
-            <ArrowLeft className="h-4 w-4" /> Back to TalentOrbit AI
-          </Link>
-
-          <div className="rounded-3xl border border-white/10 bg-navy-900/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
-            <h1 className="font-display text-2xl font-extrabold text-white">
-              {mode === 'login' ? 'Sign in to your workspace' : 'Create your account'}
-            </h1>
-            <p className="mt-1 text-xs text-slate-400">
-              {mode === 'login'
-                ? 'Access your personalized dashboard, resumes, matches, and Geniffy memory.'
-                : 'Select your role to launch a tailored TalentOrbit AI dashboard.'}
-            </p>
-
-            <div className="mt-6 grid grid-cols-2 rounded-xl bg-navy-950 p-1 border border-white/10">
-              <button
-                type="button"
-                onClick={() => { setMode('login'); setError(''); }}
-                className={`rounded-lg py-2 text-xs font-semibold transition-all ${
-                  mode === 'login' ? 'bg-gradient-to-r from-violet-600 to-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                onClick={() => { setMode('register'); setError(''); }}
-                className={`rounded-lg py-2 text-xs font-semibold transition-all ${
-                  mode === 'register' ? 'bg-gradient-to-r from-violet-600 to-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Create Account
-              </button>
+          {error && (
+            <div className="mt-4 rounded-md border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-800">
+              {error}
             </div>
+          )}
 
-            {error && (
-              <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
-                {error}
-              </div>
+          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+            {mode === 'register' && (
+              <>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Full name</label>
+                  <input
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Aarav Sharma"
+                    className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Role</label>
+                  <div className="grid grid-cols-1 gap-2">
+                    {ROLES.map((r) => {
+                      const active = role === r.value;
+                      return (
+                        <button
+                          key={r.value}
+                          type="button"
+                          onClick={() => setRole(r.value)}
+                          className={`flex items-center justify-between rounded-md border px-3 py-2 text-left text-xs transition-colors ${
+                            active
+                              ? 'border-slate-900 bg-slate-900 text-white'
+                              : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300'
+                          }`}
+                        >
+                          <span className="font-medium">{r.label}</span>
+                          <span className={active ? 'text-slate-300' : 'text-slate-500'}>{r.desc}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </>
             )}
 
-            <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-              {mode === 'register' && (
-                <>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1.5">Full Name</label>
-                    <input
-                      type="text"
-                      required
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder="e.g. Aarav Sharma"
-                      className="w-full rounded-xl border border-white/15 bg-navy-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
-                    />
-                  </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Email</label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+              />
+            </div>
 
-                  <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-2">Select Your Role</label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {ROLES.map((r) => {
-                        const Icon = r.icon;
-                        const active = role === r.value;
-                        return (
-                          <button
-                            key={r.value}
-                            type="button"
-                            onClick={() => setRole(r.value)}
-                            className={`flex items-start gap-2.5 rounded-xl border p-2.5 text-left transition-all ${
-                              active
-                                ? 'border-violet-500 bg-violet-500/15 text-white shadow-sm'
-                                : 'border-white/10 bg-navy-950/60 text-slate-300 hover:border-white/25'
-                            }`}
-                          >
-                            <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${active ? 'text-cyan-300' : 'text-slate-400'}`} />
-                            <div>
-                              <div className="text-xs font-semibold">{r.label}</div>
-                              <div className="text-[11px] text-slate-400">{r.desc}</div>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </>
-              )}
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Password</label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Minimum 6 characters"
+                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+              />
+            </div>
 
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">Email Address</label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full rounded-xl border border-white/15 bg-navy-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
-                />
-              </div>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full rounded-md bg-slate-900 py-2.5 text-sm font-medium text-white hover:bg-slate-800 flex items-center justify-center gap-2 disabled:opacity-60"
+            >
+              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {mode === 'login' ? 'Sign In' : 'Create Account'}
+            </button>
+          </form>
 
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimum 6 characters"
-                  className="w-full rounded-xl border border-white/15 bg-navy-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="gradient-btn w-full rounded-xl py-3 text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
-              >
-                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                {mode === 'login' ? 'Sign In to Dashboard' : 'Create Account & Launch'}
-              </button>
-            </form>
-
-            {/* Judge Quick-Access Demo Switcher */}
-            <div className="mt-6 border-t border-white/10 pt-5">
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="text-xs font-semibold text-slate-300">
-                  1-Click Judge Demo Access
-                </span>
-                <span className="rounded-full bg-amber-500/15 border border-amber-400/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
-                  DEMO DATA
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {DEMO_ACCOUNTS.map((acc) => (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    disabled={submitting}
-                    onClick={() => handleDemoLogin(acc.email)}
-                    className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-left hover:border-violet-400/50 hover:bg-violet-500/10 transition-all"
-                  >
-                    <div className="text-xs font-semibold text-white">{acc.label}</div>
-                    <div className="text-[11px] text-slate-400 truncate">{acc.badge}</div>
-                  </button>
-                ))}
-              </div>
+          <div className="mt-6 border-t border-slate-200 pt-5">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-medium text-slate-700">Demo accounts</span>
+              <span className="font-mono text-xs text-slate-500">Seeded data</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {DEMO_ACCOUNTS.map((acc) => (
+                <button
+                  key={acc.email}
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => handleDemoLogin(acc.email)}
+                  className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-left hover:border-slate-400 transition-colors"
+                >
+                  <div className="text-xs font-medium text-slate-900">{acc.label}</div>
+                  <div className="text-xs text-slate-500 truncate">{acc.name}</div>
+                </button>
+              ))}
             </div>
           </div>
         </div>

@@ -204,9 +204,9 @@ export const GeniffyMemoryPage: React.FC = () => {
           </div>
 
           {overview?.live_briefing && (
-            <div className="rounded-xl bg-navy-900 p-4 text-xs text-slate-200 leading-relaxed">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-300 mb-1">
-                Geniffy Session Briefing
+            <div className="rounded-md border border-slate-200 bg-slate-50 p-4 text-xs text-slate-800 leading-relaxed">
+              <div className="text-xs font-semibold text-slate-700 mb-1">
+                Geniffy session briefing
               </div>
               <pre className="whitespace-pre-wrap font-sans">{overview.live_briefing}</pre>
             </div>
