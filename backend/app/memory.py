@@ -85,6 +85,7 @@ def remember(
     information: str,
     topic: str = "general",
     labels: Optional[Dict[str, str]] = None,
+    wait_for_learn: bool = False,
 ) -> Dict[str, Any]:
     """Save information into the user's isolated Geniffy space via mem.memories.add()."""
     space_id = space_name_for(user_id)
@@ -117,6 +118,11 @@ def remember(
             title=f"TalentOrbit: {topic}",
             labels=merged_labels,
         )
+        if wait_for_learn:
+            try:
+                source = mem.sources.wait(source.id, timeout=12.0)
+            except Exception:
+                pass
         log = _record_log(
             db,
             user_id=user_id,

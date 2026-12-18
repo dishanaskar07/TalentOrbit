@@ -25,7 +25,7 @@ def remember_fact(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    return remember(db, current_user.id, payload.information, topic=payload.topic)
+    return remember(db, current_user.id, payload.information, topic=payload.topic, wait_for_learn=True)
 
 
 @router.post("/recall")
