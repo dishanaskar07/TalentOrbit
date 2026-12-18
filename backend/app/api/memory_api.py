@@ -52,6 +52,24 @@ def correct_fact(
     )
 
 
+@router.post("/sync-profile")
+def sync_profile_to_geniffy(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Sync structured user profile facts from database into the user's Geniffy space."""
+    overview = get_memory_overview(db, current_user.id)
+    facts = overview.get("structured_facts") or []
+    summary_text = " | ".join(f"{f['category']}: {f['text']}" for f in facts)
+    return remember(
+        db,
+        current_user.id,
+        summary_text or f"Profile for {current_user.full_name} ({current_user.role}).",
+        topic="profile_sync",
+        wait_for_learn=True,
+    )
+
+
 @router.post("/forget")
 def forget_memory(
     payload: ForgetRequest,

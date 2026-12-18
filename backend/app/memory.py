@@ -462,13 +462,38 @@ def get_memory_overview(db: Session, user_id: int) -> Dict[str, Any]:
     # Structured PostgreSQL state (clearly labeled as local structured records)
     user = db.query(User).filter(User.id == user_id).first()
     profile = db.query(UserProfile).filter(UserProfile.user_id == user_id).first()
-    resumes = db.query(Resume).filter(Resume.user_id == user_id).count()
+    resumes = db.query(Resume).filter(Resume.user_id == user_id).all()
     gaps = (
         db.query(SkillGapAnalysis)
         .filter(SkillGapAnalysis.user_id == user_id)
         .order_by(SkillGapAnalysis.updated_at.desc())
         .first()
     )
+
+    structured_facts: List[Dict[str, str]] = []
+    if user and profile:
+        structured_facts.append({"category": "Identity", "text": f"{user.full_name} ({user.role.replace('_', ' ')}) — {profile.location or 'Location unset'}"})
+        if profile.target_role:
+            structured_facts.append({"category": "Career Goal", "text": f"Target role: {profile.target_role} (work mode: {profile.work_mode_preference or 'Any'})"})
+        if profile.company_name:
+            structured_facts.append({"category": "Organization", "text": f"{profile.company_name} ({profile.industry or 'Tech'}) · Budget/Comp: {profile.budget_preference or 'Standard'}"})
+        if profile.technical_skills:
+            structured_facts.append({"category": "Skills / Stack", "text": f"Technical stack: {', '.join(profile.technical_skills)}"})
+        if profile.preferred_locations:
+            structured_facts.append({"category": "Preferences", "text": f"Preferred locations: {', '.join(profile.preferred_locations)}"})
+        if profile.university or profile.degree:
+            structured_facts.append({"category": "Education", "text": f"{profile.degree} at {profile.university} ({profile.graduation_year})"})
+        if profile.hourly_rate:
+            structured_facts.append({"category": "Freelance", "text": f"Hourly rate ${profile.hourly_rate}/hr · {profile.availability}"})
+    for r in resumes[:2]:
+        structured_facts.append({"category": "Resume", "text": f"Saved resume '{r.title}' ({r.ats_score}% ATS score)"})
+    if gaps:
+        structured_facts.append(
+            {
+                "category": "Skill Gaps",
+                "text": f"Role '{gaps.target_role}': {gaps.readiness_score}% ready. Missing: {', '.join(gaps.missing_skills or []) or 'None'}",
+            }
+        )
 
     logs = (
         db.query(MemoryActivityLog)
@@ -483,7 +508,7 @@ def get_memory_overview(db: Session, user_id: int) -> Dict[str, Any]:
         "target_role": profile.target_role if profile else "",
         "technical_skills": (profile.technical_skills or []) if profile else [],
         "preferred_locations": (profile.preferred_locations or []) if profile else [],
-        "saved_resumes_count": resumes,
+        "saved_resumes_count": len(resumes),
         "latest_skill_gap": {
             "target_role": gaps.target_role,
             "missing_skills": gaps.missing_skills or [],
@@ -501,6 +526,7 @@ def get_memory_overview(db: Session, user_id: int) -> Dict[str, Any]:
         "geniffy_space": space_id,
         "live_briefing": live_briefing,
         "live_memories": live_memories,
+        "structured_facts": structured_facts,
         "postgres_snapshot": postgres_snapshot,
         "activity_logs": logs,
     }

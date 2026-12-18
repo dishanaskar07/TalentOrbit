@@ -102,6 +102,22 @@ export const GeniffyMemoryPage: React.FC = () => {
     }
   };
 
+  const handleSyncProfile = async () => {
+    setBusy(true);
+    setStatusBanner(null);
+    try {
+      const res = await api.post('/api/memory/sync-profile');
+      if (res.data.saved) {
+        setStatusBanner({ ok: true, text: `Synced profile facts to Geniffy space '${res.data.space}' (source: ${res.data.source_id}).` });
+      } else {
+        setStatusBanner({ ok: false, text: res.data.error || 'Could not sync to Geniffy Cloud.' });
+      }
+      await loadOverview();
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleForgetAll = async () => {
     if (!window.confirm('Erase your entire Geniffy memory space? This permanently deletes your stored Geniffy memories.')) {
       return;
@@ -165,28 +181,36 @@ export const GeniffyMemoryPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col gap-4 border-b border-linen-300 pb-5">
         <div>
           <h1 className="font-display text-2xl font-bold text-obsidian-950 flex items-center gap-2">
             <BrainCircuit className="h-6 w-6 text-pine-700" /> Geniffy Memory &amp; Activity Center
           </h1>
-          <p className="text-sm text-obsidian-700">
+          <p className="mt-1 text-sm text-obsidian-700">
             Isolated per-user Geniffy SDK space (<code className="font-mono text-pine-700 font-semibold">{overview?.geniffy_space}</code>) with live recall and privacy erasure.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleSyncProfile}
+            disabled={busy}
+            className="inline-flex items-center gap-1.5 rounded-md border border-pine-700 bg-linen-50 px-3 py-2 text-xs font-semibold text-pine-700 hover:bg-white transition-colors"
+          >
+            <BrainCircuit className="h-3.5 w-3.5" /> Sync Profile to Geniffy
+          </button>
           <button
             type="button"
             onClick={handleWhatDoYouRemember}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-md bg-pine-700 px-3.5 py-2 text-xs font-medium text-linen-50 hover:bg-pine-600"
+            className="inline-flex items-center gap-1.5 rounded-md bg-pine-700 px-3 py-2 text-xs font-medium text-linen-50 hover:bg-pine-600 transition-colors"
           >
             <Search className="h-3.5 w-3.5" /> What do you remember about me?
           </button>
           <button
             type="button"
             onClick={loadOverview}
-            className="inline-flex items-center gap-1.5 rounded-md border border-linen-300 bg-linen-50 px-3.5 py-2 text-xs font-semibold text-obsidian-900 hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-md border border-linen-300 bg-linen-50 px-3 py-2 text-xs font-semibold text-obsidian-900 hover:bg-white transition-colors"
           >
             <RefreshCw className="h-3.5 w-3.5" /> Refresh
           </button>
@@ -194,7 +218,7 @@ export const GeniffyMemoryPage: React.FC = () => {
             type="button"
             onClick={handleForgetAll}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-md border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100"
+            className="inline-flex items-center gap-1.5 rounded-md border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100 transition-colors"
           >
             <Trash2 className="h-3.5 w-3.5" /> Forget me
           </button>
@@ -323,11 +347,28 @@ export const GeniffyMemoryPage: React.FC = () => {
                 </div>
               ))}
             </div>
+          ) : (overview?.structured_facts || []).length > 0 ? (
+            <div className="space-y-2.5">
+              <div className="rounded-md border border-linen-300 bg-linen-100 px-3 py-2 text-xs text-obsidian-800">
+                {overview?.geniffy_status === 'connected'
+                  ? 'No learned Geniffy Cloud notes yet — showing local database facts ready to sync (click "Sync Profile to Geniffy").'
+                  : 'Geniffy Cloud key not configured in .env yet — showing structured career/hiring facts stored in your database:'}
+              </div>
+              {overview.structured_facts.map((fact: { category: string; text: string }, idx: number) => (
+                <div key={idx} className="flex items-start justify-between gap-3 rounded-md border border-linen-300 bg-white p-3 text-xs">
+                  <div>
+                    <span className="font-semibold text-pine-700">{fact.category}: </span>
+                    <span className="text-obsidian-950">{fact.text}</span>
+                  </div>
+                  <span className="shrink-0 rounded bg-linen-200 px-2 py-0.5 font-mono text-[10px] font-medium text-obsidian-700">
+                    Local DB
+                  </span>
+                </div>
+              ))}
+            </div>
           ) : (
             <div className="rounded-md border border-dashed border-linen-300 bg-white p-6 text-center text-xs text-slate-600">
-              {overview?.geniffy_status === 'connected'
-                ? 'No learned memories in this Geniffy space yet. Save a note or update your profile to write to Geniffy!'
-                : 'Live Geniffy cloud memories will appear here once GENIFFY_API_KEY is added to .env.'}
+              No profile facts or Geniffy memories recorded yet. Save a note on the right!
             </div>
           )}
         </div>
