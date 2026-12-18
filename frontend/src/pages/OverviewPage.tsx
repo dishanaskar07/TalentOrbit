@@ -46,13 +46,58 @@ export const OverviewPage: React.FC = () => {
   }
 
   const role = user?.role || 'student';
+  const rm = overview?.role_metrics || {};
 
-  const chartData = [
-    { name: 'Skills', value: Math.min(100, (overview?.skills_count || 0) * 10) },
-    { name: 'ATS Score', value: overview?.top_ats_score || 0 },
-    { name: 'Readiness', value: overview?.readiness_score || 0 },
-    { name: 'Apps', value: Math.min(100, (overview?.applications_count || 0) * 20) },
-  ];
+  const kpis =
+    role === 'employer'
+      ? [
+          { label: 'Active hiring specs', value: rm.active_requirements ?? 0, sub: 'Open requirements' },
+          { label: 'Discoverable talent', value: rm.discoverable_candidates ?? 0, sub: 'Consent-opted profiles' },
+          { label: 'Pipeline candidates', value: rm.pipeline_candidates ?? 0, sub: 'Shortlisted / Interview / Offer' },
+          { label: 'Hiring stack skills', value: overview?.skills_count ?? 0, sub: `${overview?.memory_events_count ?? 0} memory log(s)` },
+        ]
+      : role === 'client'
+      ? [
+          { label: 'Published projects', value: rm.my_projects ?? 0, sub: 'Active client briefs' },
+          { label: 'Proposals received', value: rm.proposals_received ?? 0, sub: 'Freelancer responses' },
+          { label: 'Available freelancers', value: rm.available_freelancers ?? 0, sub: 'Verified marketplace profiles' },
+          { label: 'Target stack skills', value: overview?.skills_count ?? 0, sub: `${overview?.memory_events_count ?? 0} memory log(s)` },
+        ]
+      : role === 'freelancer'
+      ? [
+          { label: 'Technical skills', value: overview?.skills_count ?? 0, sub: `$${rm.hourly_rate ?? 0}/hr rate` },
+          { label: 'Top resume ATS', value: `${overview?.top_ats_score ?? 0}%`, sub: `${overview?.resumes_count ?? 0} saved resume(s)` },
+          { label: 'Open client projects', value: rm.open_projects ?? 0, sub: 'Ready to match' },
+          { label: 'Submitted proposals', value: rm.submitted_proposals ?? 0, sub: `${overview?.memory_events_count ?? 0} memory log(s)` },
+        ]
+      : [
+          { label: 'Technical skills', value: overview?.skills_count ?? 0, sub: 'Indexed for matching' },
+          { label: 'Top resume ATS', value: `${overview?.top_ats_score ?? 0}%`, sub: `${overview?.resumes_count ?? 0} saved resume(s)` },
+          { label: 'Role readiness', value: `${overview?.readiness_score ?? 0}%`, sub: `${overview?.missing_skills_count ?? 0} missing skill(s)` },
+          { label: 'Tracked applications', value: overview?.applications_count ?? 0, sub: `${overview?.saved_opportunities_count ?? 0} saved · ${overview?.memory_events_count ?? 0} memory log(s)` },
+        ];
+
+  const chartData =
+    role === 'employer'
+      ? [
+          { name: 'Hiring Specs', value: Math.min(100, (rm.active_requirements || 0) * 35) },
+          { name: 'Discoverable', value: Math.min(100, (rm.discoverable_candidates || 0) * 12) },
+          { name: 'Pipeline', value: Math.min(100, (rm.pipeline_candidates || 0) * 25) },
+          { name: 'Stack Terms', value: Math.min(100, (overview?.skills_count || 0) * 10) },
+        ]
+      : role === 'client'
+      ? [
+          { name: 'Projects', value: Math.min(100, (rm.my_projects || 0) * 40) },
+          { name: 'Proposals', value: Math.min(100, (rm.proposals_received || 0) * 35) },
+          { name: 'Freelancers', value: Math.min(100, (rm.available_freelancers || 0) * 30) },
+          { name: 'Stack Terms', value: Math.min(100, (overview?.skills_count || 0) * 10) },
+        ]
+      : [
+          { name: 'Skills', value: Math.min(100, (overview?.skills_count || 0) * 10) },
+          { name: 'ATS Score', value: overview?.top_ats_score || 0 },
+          { name: 'Readiness', value: overview?.readiness_score || 0 },
+          { name: 'Apps', value: Math.min(100, ((overview?.applications_count || rm.submitted_proposals || 0)) * 25) },
+        ];
 
   const roleActions =
     role === 'freelancer'
@@ -69,22 +114,15 @@ export const OverviewPage: React.FC = () => {
         ]
       : role === 'employer'
       ? [
-          { title: 'Talent Finder & recruitment pipeline', to: '/dashboard/talent-finder', desc: 'Create hiring requirements and search discoverable candidates.' },
-          { title: 'Update company profile', to: '/dashboard/profile', desc: 'Manage organization details and hiring criteria.' },
+          { title: 'Talent Finder & recruitment pipeline', to: '/dashboard/talent-finder', desc: 'Search discoverable candidates and manage interview stages.' },
+          { title: 'Update company profile', to: '/dashboard/profile', desc: 'Manage organization details and hiring stack.' },
           { title: 'Inspect Geniffy memory log', to: '/dashboard/memory', desc: 'Review stored candidate searches and preferences.' },
         ]
       : [
           { title: 'Build or analyze a resume', to: '/dashboard/resume', desc: 'Edit sections, run ATS checks, upload or export PDFs.' },
-          { title: 'Search jobs & internships', to: '/dashboard/jobs', desc: 'Rank live public API and demo listings against your resume.' },
+          { title: 'Search jobs & internships', to: '/dashboard/jobs', desc: 'Rank live public API and sample listings against your resume.' },
           { title: 'Run skill gap analysis', to: '/dashboard/skill-gap', desc: 'Compare your current stack to a target role and track progress.' },
         ];
-
-  const kpis = [
-    { label: 'Technical skills', value: overview?.skills_count ?? 0, sub: 'Indexed for matching' },
-    { label: 'Top resume ATS', value: `${overview?.top_ats_score ?? 0}%`, sub: `${overview?.resumes_count ?? 0} saved resume(s)` },
-    { label: 'Role readiness', value: `${overview?.readiness_score ?? 0}%`, sub: `${overview?.missing_skills_count ?? 0} missing skill(s)` },
-    { label: 'Memory events', value: overview?.memory_events_count ?? 0, sub: `${overview?.geniffy_synced_count ?? 0} synced to Geniffy` },
-  ];
 
   return (
     <div className="space-y-8">
@@ -100,11 +138,11 @@ export const OverviewPage: React.FC = () => {
           </p>
         </div>
         <div className="rounded-md border border-obsidian-700 bg-obsidian-900 px-3 py-2 text-xs font-mono text-brass-500 self-start sm:self-auto">
-          Geniffy: {memoryOverview?.geniffy_configured ? 'Connected' : 'API key not set'}
+          Geniffy: {memoryOverview?.geniffy_configured ? 'Connected' : 'Local snapshot (key unset)'}
         </div>
       </div>
 
-      {/* Metrics Strip */}
+      {/* Role-Specific Metrics Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {kpis.map((kpi) => (
           <div key={kpi.label} className="rounded-lg border border-linen-300 bg-linen-50 p-5">
@@ -115,20 +153,24 @@ export const OverviewPage: React.FC = () => {
         ))}
       </div>
 
-      {/* Role Telemetry */}
-      {overview?.role_metrics && Object.keys(overview.role_metrics).length > 0 && (
+      {/* Skills / Target Stack Preview */}
+      {profile?.technical_skills?.length ? (
         <div className="rounded-lg border border-linen-300 bg-linen-50 p-5">
-          <div className="text-xs font-semibold text-pine-700 mb-3 capitalize">{role} metrics</div>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {Object.entries(overview.role_metrics).map(([k, v]) => (
-              <div key={k} className="border-l-2 border-brass-500 pl-3">
-                <div className="text-xs text-slate-600 capitalize">{k.replace(/_/g, ' ')}</div>
-                <div className="mt-0.5 font-mono text-lg font-semibold text-obsidian-950">{String(v)}</div>
-              </div>
+          <div className="text-xs font-semibold text-obsidian-800 mb-2.5">
+            {role === 'employer' || role === 'client' ? 'Target Hiring / Project Stack' : 'Indexed Technical Skills'}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {profile.technical_skills.map((sk) => (
+              <span
+                key={sk}
+                className="rounded border border-linen-300 bg-linen-100 px-2.5 py-1 font-mono text-xs text-obsidian-900"
+              >
+                {sk}
+              </span>
             ))}
           </div>
         </div>
-      )}
+      ) : null}
 
       {/* Actions + Chart */}
       <div className="grid gap-6 lg:grid-cols-12">
@@ -152,8 +194,8 @@ export const OverviewPage: React.FC = () => {
         </div>
 
         <div className="rounded-lg border border-linen-300 bg-linen-50 p-6 lg:col-span-5">
-          <h2 className="font-display text-base font-semibold text-obsidian-950">Readiness snapshot</h2>
-          <p className="text-xs text-slate-600 mb-4">Current scores from your database records</p>
+          <h2 className="font-display text-base font-semibold text-obsidian-950">Workspace snapshot</h2>
+          <p className="text-xs text-slate-600 mb-4">Live counts from your database records</p>
           <div className="h-48">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
@@ -173,10 +215,18 @@ export const OverviewPage: React.FC = () => {
             </ResponsiveContainer>
           </div>
           <div className="mt-4 border-t border-linen-200 pt-3 text-xs text-slate-700">
-            Employer discoverability:{' '}
-            <strong className="text-obsidian-950">
-              {profile?.is_discoverable ? 'Enabled' : 'Private (opt in via My Profile)'}
-            </strong>
+            {role === 'employer' || role === 'client' ? (
+              <span>
+                Organization: <strong className="text-obsidian-950">{profile?.company_name || 'Not set'}</strong>
+              </span>
+            ) : (
+              <span>
+                Employer discoverability:{' '}
+                <strong className="text-obsidian-950">
+                  {profile?.is_discoverable ? 'Enabled' : 'Private (opt in via My Profile)'}
+                </strong>
+              </span>
+            )}
           </div>
         </div>
       </div>

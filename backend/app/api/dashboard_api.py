@@ -56,15 +56,21 @@ def get_dashboard_overview(
             "hourly_rate": profile.hourly_rate if profile else 0,
         }
     elif current_user.role == "client":
-        my_projects = db.query(FreelancerProject).filter(FreelancerProject.client_id == current_user.id).count()
+        my_proj_ids = [
+            p.id for p in db.query(FreelancerProject).filter(FreelancerProject.client_id == current_user.id).all()
+        ]
+        client_proposals = (
+            db.query(ProjectProposal).filter(ProjectProposal.project_id.in_(my_proj_ids or [-1])).count()
+        )
         role_metrics = {
-            "my_projects": my_projects,
+            "my_projects": len(my_proj_ids),
+            "proposals_received": client_proposals,
             "available_freelancers": db.query(User).filter(User.role == "freelancer").count(),
         }
     elif current_user.role == "employer":
         role_metrics = {
             "active_requirements": db.query(HiringRequirement).filter(HiringRequirement.employer_id == current_user.id).count(),
-            "discoverable_candidates": db.query(UserProfile).filter(UserProfile.is_discoverable == True).count(),
+            "discoverable_candidates": db.query(UserProfile).join(User, User.id == UserProfile.user_id).filter(User.role.in_(["student", "job_seeker", "freelancer"]), UserProfile.is_discoverable == True).count(),
             "pipeline_candidates": db.query(SavedCandidate).filter(SavedCandidate.employer_id == current_user.id).count(),
         }
 
